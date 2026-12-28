@@ -13,7 +13,9 @@ jobs:
       - name: Set up PowerShell modules
         shell: pwsh
         run: |
-          Install-Module Pester -Scope CurrentUser -Force -SkipPublisherCheck
+          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck
+          Import-Module Pester -RequiredVersion 5.7.1 -Force
+          Get-Module Pester | Format-Table Name, Version
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
       - name: Run PSScriptAnalyzer
         shell: pwsh
