@@ -23,4 +23,4 @@ jobs:
           if ($results | Where-Object Severity -eq 'Error') { throw 'PSScriptAnalyzer reported errors.' }
       - name: Run Pester
         shell: pwsh
-        run: Invoke-Pester ./CimSentinel/Tests -CI
+        run: Invoke-Pester ./CimSentinel/Tests -CI -Output Detailed

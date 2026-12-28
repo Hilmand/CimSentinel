@@ -1,7 +1,7 @@
 # CimSentinel - agentless Windows DFIR and threat-hunting toolkit.
 # Legacy Get-CS command names and CimSweep.* output type names are retained for compatibility.
 
-﻿Get-ChildItem $PSScriptRoot -Directory |
+Get-ChildItem $PSScriptRoot -Directory |
     Where-Object { $_.Name -ne 'ps1xml' -and $_.Name -ne 'Tests' } |
     Get-ChildItem -Include '*.ps1' |
     ForEach-Object { . $_.FullName }
