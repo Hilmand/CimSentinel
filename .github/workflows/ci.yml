@@ -10,19 +10,33 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
-      - name: Set up PowerShell modules
-        shell: pwsh
+
+      - name: Set up Windows PowerShell modules
+        shell: powershell
         run: |
-          Install-Module Pester -RequiredVersion 5.7.1 -Scope CurrentUser -Force -SkipPublisherCheck
-          Import-Module Pester -RequiredVersion 5.7.1 -Force
-          Get-Module Pester | Format-Table Name, Version
+          Install-Module Pester -RequiredVersion 4.10.1 -Scope CurrentUser -Force -SkipPublisherCheck
+          Import-Module Pester -RequiredVersion 4.10.1 -Force
           Install-Module PSScriptAnalyzer -Scope CurrentUser -Force
+          Get-Module Pester | Format-Table Name, Version
+
       - name: Run PSScriptAnalyzer
-        shell: pwsh
+        shell: powershell
         run: |
           $results = Invoke-ScriptAnalyzer -Path . -Recurse -ExcludeRule PSShouldProcess
           $results | Format-Table -AutoSize
-          if ($results | Where-Object Severity -eq 'Error') { throw 'PSScriptAnalyzer reported errors.' }
+          if ($results | Where-Object Severity -eq 'Error') {
+            throw 'PSScriptAnalyzer reported errors.'
+          }
+
       - name: Run Pester
-        shell: pwsh
-        run: Invoke-Pester ./CimSentinel/Tests -CI -Output Detailed
+        shell: powershell
+        run: |
+          $testResults = Invoke-Pester `
+            -Path './CimSentinel/Tests' `
+            -OutputFormat NUnitXml `
+            -OutputFile './TestResults.xml' `
+            -PassThru
+
+          if ($testResults.FailedCount -gt 0) {
+            throw "$($testResults.FailedCount) Pester tests failed."
+          }
